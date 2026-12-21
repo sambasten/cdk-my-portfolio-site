@@ -147,6 +147,38 @@
     });
   }
 
+  /* ---------- Website gallery ---------- */
+  var websiteGallery = $("#websites");
+  if (websiteGallery) {
+    var websiteCards = $$(".website-card", websiteGallery);
+    var websitesPerPage = 9;
+    var websitePageCount = Math.ceil(websiteCards.length / websitesPerPage);
+    if (websitePageCount > 1) {
+      var galleryControls = $(".website-gallery__controls", websiteGallery);
+      var galleryStatus = $(".website-gallery__status", galleryControls);
+      var previousPage = $("[data-gallery-prev]", galleryControls);
+      var nextPage = $("[data-gallery-next]", galleryControls);
+      var websitePage = 0;
+
+      function showWebsitePage(page) {
+        if (page < 0 || page >= websitePageCount) return;
+        websitePage = page;
+        var first = page * websitesPerPage;
+        websiteCards.forEach(function (card, index) {
+          card.hidden = index < first || index >= first + websitesPerPage;
+        });
+        previousPage.setAttribute("aria-disabled", String(page === 0));
+        nextPage.setAttribute("aria-disabled", String(page === websitePageCount - 1));
+        galleryStatus.textContent = "Page " + (page + 1) + " of " + websitePageCount;
+      }
+
+      previousPage.addEventListener("click", function () { showWebsitePage(websitePage - 1); });
+      nextPage.addEventListener("click", function () { showWebsitePage(websitePage + 1); });
+      showWebsitePage(0);
+      galleryControls.hidden = false;
+    }
+  }
+
   /* ---------- Footer year ---------- */
   var year = $("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
